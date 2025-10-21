@@ -72,35 +72,27 @@ class LogzioHandler(logging.Handler):
         return '\n'.join(traceback.format_exception(*exc_info))
 
     def format_message(self, message):
+        """TODO: Implement this function"""
         now = datetime.datetime.utcnow()
         timestamp = now.strftime('%Y-%m-%dT%H:%M:%S') + \
-            '.%03d' % (now.microsecond / 1000) + 'Z'
+                    '.%03d' % (now.microsecond / 1000) + 'Z'
 
         return_json = {
             'logger': message.name,
             'line_number': message.lineno,
             'path_name': message.pathname,
             'log_level': message.levelname,
+            'message': self.format(message),
             'type': self.logzio_type,
-            'message': message.getMessage(),
             '@timestamp': timestamp
         }
 
         if message.exc_info:
             return_json['exception'] = self.format_exception(message.exc_info)
 
-            # We want to ignore default logging formatting on exceptions
-            # As we handle those differently directly into exception field
-            message.exc_info = None
-            message.exc_text = None
-
-        formatted_message = self.format(message)
-        if isinstance(formatted_message, dict):
-            return_json.update(formatted_message)
-        else:
-            return_json['message'] = formatted_message
-
+        # Add extra fields
         return_json.update(self.extra_fields(message))
+
         return return_json
 
     def emit(self, record):
