@@ -104,4 +104,5 @@ class LogzioHandler(logging.Handler):
         return return_json
 
     def emit(self, record):
-        self.logzio_sender.append(self.format_message(record))
+        """TODO: Implement this function"""
+        pass
